@@ -106,6 +106,8 @@ select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:0 12px;bor
 .v{font-size:clamp(20px,4.5vw,26px);font-weight:700;word-break:break-all}
 .copy{min-height:40px;padding:0 14px;font-size:14px}
 .empty{color:var(--mut);margin:0}
+.v.ph{color:var(--mut);font-size:17px;font-weight:600}
+.copy:disabled{opacity:.4;cursor:not-allowed}
 .warn{margin:16px 0 0;padding:0 0 0 20px;color:var(--mut);font-size:15px}
 .warn li{margin:4px 0}
 footer.band{color:var(--mut);font-size:14px;padding-top:8px}
@@ -166,7 +168,7 @@ footer.band{color:var(--mut);font-size:14px;padding-top:8px}
     <div><label for="cls">반</label><select id="cls"></select></div>
     <div><label for="num">번호</label><select id="num"></select></div>
   </div>
-  <div class="out" id="out" aria-live="polite"><p class="empty">반과 번호를 골라 주세요.</p></div>
+  <div class="out" id="out" aria-live="polite"><div class="row"><div><div class="k">아이디</div><div class="v ph">반·번호를 고르면 나와요</div></div><button type="button" class="copy" disabled>복사</button></div><div class="row"><div><div class="k">비밀번호</div><div class="v ph">반·번호를 고르면 나와요</div></div><button type="button" class="copy" disabled>복사</button></div></div>
   <ul class="warn">
     <li><b>꼭 내 반·번호의 계정</b>으로만 로그인하세요. 여러 명이 한 계정에 동시에 들어오면 오류가 날 수 있어요.</li>
     <li>이미 다른 계정으로 로그인돼 있다면 로그아웃하거나 <b>시크릿 창</b>에서 로그인하세요.</li>
@@ -207,11 +209,12 @@ footer.band{color:var(--mut);font-size:14px;padding-top:8px}
 {
 const out=document.getElementById('out'),cls=document.getElementById('cls'),num=document.getElementById('num');
 const PW='aaa123!!';
+const EMPTY=out.innerHTML;
 cls.innerHTML='<option value="">반 선택</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('');
 num.innerHTML='<option value="">번호 선택</option>'+Array.from({length:50},(_,i)=>`<option value="${i+1}">${i+1}번</option>`).join('');
 const render=()=>{
   const c=+cls.value,n=+num.value;
-  if(!c||!n){out.innerHTML='<p class="empty">반과 번호를 골라 주세요.</p>';return}
+  if(!c||!n){out.innerHTML=EMPTY;return}
   const id=`aa${c}${String(n).padStart(2,'0')}@aaj.kr`;
   out.innerHTML=`<div class="row"><div><div class="k">${c}반 ${n}번 아이디</div><div class="v">${id}</div></div><button type="button" class="copy" data-c="${id}">복사</button></div>
   <div class="row"><div><div class="k">비밀번호</div><div class="v">${PW}</div></div><button type="button" class="copy" data-c="${PW}">복사</button></div>`;
