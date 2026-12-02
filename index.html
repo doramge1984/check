@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 전 기기·계정 확인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친절하고 또렷한 수업 시작 안내, 고등학생이 아이패드·태블릿으로 바로 따라 함
+   IDEA: 수업 전에 한 칸씩 도장을 찍는 점검 카드
+   PICTURE: 번호가 큰 3단계 점검 카드 + 확인용 계정 카드
+   COLOUR and TYPE: 짙은 남색 바탕 띠, 흰 카드, 산호색 강조 / IBM Plex Sans KR
+   LAYOUT: 한 줄 흐름, 넓은 화면에서는 단계와 계정 카드가 나란히 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0d1020);--ink:light-dark(#12162b,#eef0fa);--mut:light-dark(#4b5270,#a9afc8);
+--card:light-dark(#ffffff,#171b33);--line:light-dark(#dde2ef,#2a3052);
+--deep:light-dark(#1b2a6b,#111a47);--onDeep:#ffffff;--acc:#ff6b4a;--ok:light-dark(#127a4a,#47d38f);--okbg:light-dark(#e5f6ed,#12301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--deep);color:var(--onDeep)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+.lead{font-size:17px;max-width:62ch;margin:0;opacity:.92}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:980px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 20px 20px 84px;position:relative;margin-bottom:16px}
+.step .n{position:absolute;left:20px;top:18px;width:46px;height:46px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px}
+.step.done .n{background:var(--ok)}
+.step h2{font-size:20px;margin:6px 0 6px;line-height:1.3}
+.step p{margin:0 0 8px;color:var(--mut)}
+.step ul{margin:4px 0 0;padding-left:20px}
+.step li{margin:4px 0}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;margin-top:6px}
+.how{margin:4px 0 10px;padding-left:20px}.how li{margin:4px 0}
+.shot{margin:14px 0 6px -64px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.shot a{display:block}.shot figcaption{font-size:14px;color:var(--mut);padding:8px 12px;background:var(--card)}
+.shot img{display:block;width:100%;height:auto}
+@media(max-width:600px){.step{padding:72px 16px 18px}.step .n{left:16px;top:16px}.shot{margin-left:0}}
+.go.alt{background:var(--deep);margin-top:0}
+.note{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:light-dark(#fff4e0,#33260f);color:var(--ink);font-size:15px}
+.go.big{min-height:56px;padding:0 28px;font-size:18px}
+.step.submit{border:0;color:#fff;overflow:hidden;isolation:isolate;
+  background:linear-gradient(120deg,#ff6b4a 0%,#ff4f8b 45%,#ffb23f 100%);background-size:200% 200%;
+  box-shadow:0 10px 30px -8px rgba(255,79,139,.55)}
+.step.submit::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 48%,transparent 66%);background-size:250% 100%;background-position:150% 0}
+.step.submit .n{background:#fff;color:#ff4f8b}
+.step.submit h2{font-size:clamp(22px,3.6vw,30px);color:#fff;text-shadow:0 2px 10px rgba(120,0,40,.35)}
+.step.submit p{color:#fff}
+.step.submit .go.big{background:#fff;color:#e8335f;box-shadow:0 0 0 0 rgba(255,255,255,.7)}
+.spark{position:absolute;color:#fff;font-size:18px;opacity:.9;pointer-events:none;z-index:-1}
+.spark.a{top:12px;right:22px;font-size:26px}.spark.b{top:58px;right:70px;font-size:14px}.spark.c{bottom:18px;right:34px;font-size:20px}.spark.d{bottom:44px;right:120px;font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+  .step.submit{animation:flow 6s ease infinite}
+  .step.submit::before{animation:shine 3.2s ease-in-out infinite}
+  .step.submit .go.big{animation:pulse 1.8s ease-out infinite}
+  .spark{animation:twinkle 1.6s ease-in-out infinite}.spark.b{animation-delay:.4s}.spark.c{animation-delay:.8s}.spark.d{animation-delay:1.2s}}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes shine{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}100%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+.small{font-size:14px;margin-top:10px!important;word-break:break-all}
+.submitrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:6px}
+.qr{margin:0;background:#fff;border-radius:16px;padding:10px 10px 6px;text-align:center;box-shadow:0 6px 18px -6px rgba(120,0,40,.4)}
+.qr img{display:block;width:132px;height:132px;image-rendering:pixelated}
+.qr figcaption{color:#e8335f;font-weight:700;font-size:14px;margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{border-color:var(--deep);background:var(--deep);color:#fff}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;display:none}
+.msg.show{display:block}
+.msg.ok{background:var(--okbg);color:var(--ok);font-weight:600}
+.msg.no{background:light-dark(#fff0ec,#3a1a14);color:light-dark(#a3361e,#ffb4a3);font-weight:600}
+.acct{background:var(--card);border:2px solid var(--deep);border-radius:20px;padding:22px;margin:0 0 16px}
+@media(max-width:860px){.acct{position:static}}
+.acct h2{font-size:22px;margin:0 0 4px}
+.acct .sub{color:var(--mut);margin:0 0 16px}
+label{display:block;font-weight:600;margin:0 0 6px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.out{border-radius:14px;background:var(--bg);padding:16px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0}
+.row+.row{border-top:1px dashed var(--line)}
+.k{font-size:14px;color:var(--mut)}
+.v{font-size:clamp(20px,4.5vw,26px);font-weight:700;word-break:break-all}
+.copy{min-height:40px;padding:0 14px;font-size:14px}
+.empty{color:var(--mut);margin:0}
+.warn{margin:16px 0 0;padding:0 0 0 20px;color:var(--mut);font-size:15px}
+.warn li{margin:4px 0}
+footer.band{color:var(--mut);font-size:14px;padding-top:8px}
+@media(prefers-reduced-motion:no-preference){.msg.show,.out>*{animation:fade .25s ease}}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>수업 전, 기기와 계정 확인하기</h1>
+<p class="lead">수업 날 가지고 올 기기(학교 기기 또는 아이패드·태블릿)의 <b>크롬</b>에서 수업 전에 미리 아래 단계를 따라 해 보고 결과를 제출해 주세요. 로그인이 되고 캔버스가 보이면 4번 구글폼으로 결과를 제출하면 끝! 계정이 없거나 캔버스가 안 보이면 2번 아래의 확인용 계정으로 확인하면 됩니다.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<section aria-label="점검 단계">
+  <div class="step" id="s1"><div class="n">1</div>
+    <h2>크롬 설치하고 제미나이 열기</h2>
+    <ol class="how">
+      <li><b>크롬(Chrome)을 설치</b>해요. 이미 있으면 건너뛰세요.
+        <div class="btns"><a class="go alt" href="https://apps.apple.com/app/google-chrome/id535886823" target="_blank" rel="noopener">아이패드: 앱스토어에서 크롬 받기</a><a class="go alt" href="https://play.google.com/store/apps/details?id=com.android.chrome" target="_blank" rel="noopener">안드로이드: 플레이스토어에서 크롬 받기</a></div>
+      </li>
+      <li><b>크롬을 열어요.</b></li>
+      <li>크롬 주소창에 <b>gemini.google.com</b>을 직접 입력해서 <b>제미나이를 열어요.</b></li>
+    </ol>
+    <a class="go" href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com 열기</a>
+    <p class="note"><b>꼭 크롬에서 진행해 주세요.</b> 수업 날 제미나이와 구글 문서를 함께 열어야 해서 크롬이 편해요.<br>버튼을 눌렀는데 <b>제미나이 앱이 열리면</b> 앱을 닫고, 크롬 주소창에 gemini.google.com을 직접 입력하세요.</p>
+  </div>
+
+  <div class="step" id="s2"><div class="n">2</div>
+    <h2>구글 계정으로 로그인하기</h2>
+    <p>아래 중 하나로 로그인하세요.</p>
+    <ul>
+      <li><b>내 구글 계정</b> (개인 Gmail)</li>
+      <li><b>학교 계정</b> (학교에서 받은 구글 계정)</li>
+      <li><b>계정이 없어요</b> (바로 아래 <a href="#acct">확인용 계정</a>으로 로그인)</li>
+    </ul>
+    <p style="margin-top:8px">내 계정으로 로그인했는데 <b>3번에서 캔버스가 안 보이는 친구</b>도 <a href="#acct">확인용 계정</a>으로 로그인해서 확인할 수 있어요.</p>
+  </div>
+
+  <aside class="acct" id="acct" aria-labelledby="acctTitle">
+  <h2 id="acctTitle">계정이 없는 친구는 확인용 계정</h2>
+  <p class="sub">계정이 없거나 캔버스가 안 보이는 친구는 아래 확인용 계정으로 로그인해서 확인해 주세요. <b>수업 당일에는 선생님이 주시는 계정으로 로그인</b>해야 합니다.</p>
+  <div class="out" id="out">
+    <div class="row"><div><div class="k">아이디</div><div class="v">aa150@aaj.kr</div></div><button type="button" class="copy" data-c="aa150@aaj.kr">복사</button></div>
+    <div class="row"><div><div class="k">비밀번호</div><div class="v">aaa123!!</div></div><button type="button" class="copy" data-c="aaa123!!">복사</button></div>
+  </div>
+  <ul class="warn">
+    <li>이미 다른 계정으로 로그인돼 있다면 로그아웃하거나 <b>시크릿 창</b>에서 로그인하세요.</li>
+    <li>이 계정은 <b>수업 전 기기·계정 확인용</b>이에요. 개인 정보는 저장하지 마세요.</li>
+    <li>강의 당일에는 선생님들이 계정을 나눠 주실 거예요. 지금은 <b>현재 가지고 있는 기기에서 로그인이 되는지</b>만 확인해 주세요.</li>
+    <li>확인이 끝나면 꼭 <b>로그아웃</b>하세요.</li>
+  </ul>
+</aside>
+
+  <div class="step" id="s3"><div class="n">3</div>
+    <h2>캔버스가 보이는지 확인하기</h2>
+    <ol class="how">
+      <li>입력창 왼쪽의 <b>+ 버튼</b>을 눌러요. (누르면 X 모양으로 바뀌어요)</li>
+      <li>메뉴 맨 아래 <b>도구 더보기</b>를 눌러요.</li>
+      <li>오른쪽에 <b>Canvas</b>가 보이는지 확인해요.</li>
+    </ol>
+    <figure class="shot"><a href="canvas-guide.jpg" target="_blank" rel="noopener"><img src="canvas-guide.jpg" alt="제미나이 화면: 입력창 왼쪽 + 버튼, 도구 더보기, Canvas 메뉴에 빨간 상자 표시"></a><figcaption>빨간 상자 순서대로 눌러 보세요. 그림을 누르면 크게 볼 수 있어요.</figcaption></figure>
+    <p class="note">캔버스가 <b>안 보이면</b> 지금 계정에서 로그아웃하고, 위 2번 아래의 <b>확인용 계정</b>으로 로그인해서 다시 확인해 주세요. <b>수업 당일에는 선생님이 주시는 계정으로 로그인</b>해야 합니다.</p>
+  </div>
+  <div class="step submit" id="s4"><div class="n">4</div>
+    <span class="spark a" aria-hidden="true">✦</span><span class="spark b" aria-hidden="true">✦</span><span class="spark c" aria-hidden="true">✦</span><span class="spark d" aria-hidden="true">✦</span>
+    <h2>구글폼으로 확인 결과를 꼭 제출해 주세요!</h2>
+    <p>아래 버튼을 누르거나 <b>QR 코드</b>를 찍어서 <b>구글폼</b>으로 확인 결과를 꼭 제출해 주세요! 캔버스가 <b>보였든 안 보였든 모두</b> 제출해야 해요. 반·번호·이름, 사용할 기기, 계정, 캔버스 확인 결과를 적으면 돼요.</p>
+    <div class="submitrow">
+      <div><a class="go big" href="https://forms.gle/FePK8PRNmDaZMMaF9" target="_blank" rel="noopener">구글폼으로 확인결과 제출하기 클릭</a></div>
+      <figure class="qr"><img src="form-qr.png" alt="구글폼 QR 코드" width="132" height="132"><figcaption>QR로 들어가기</figcaption></figure>
+    </div>
+    <p class="small" style="opacity:.9">링크: https://forms.gle/FePK8PRNmDaZMMaF9</p>
+  </div>
+</section>
+
+
+</div></main>
+
+<footer class="band"><div class="wrap">바이브코딩 연수 · 수업 전 기기·계정 확인 페이지</div></footer>
+
+<script>
+{
+const out=document.getElementById('out');
+out.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='복사됨';}catch(_){b.textContent='길게 눌러 복사';}
+  setTimeout(()=>{b.textContent='복사'},1600);
+});
+}
+</script>
+</body>
+</html>
