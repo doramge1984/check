@@ -19,7 +19,7 @@
 --deep:light-dark(#1b2a6b,#111a47);--onDeep:#ffffff;--acc:#ff6b4a;--ok:light-dark(#127a4a,#47d38f);--okbg:light-dark(#e5f6ed,#12301f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
@@ -68,7 +68,21 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 12px;text-wrap:bala
 .submitrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:6px}
 .qr{margin:0;background:#fff;border-radius:16px;padding:10px 10px 6px;text-align:center;box-shadow:0 6px 18px -6px rgba(120,0,40,.4)}
 .qr img{display:block;width:132px;height:132px;image-rendering:pixelated}
-.qr figcaption{color:#e8335f;font-weight:700;font-size:14px;margin-top:4px}
+.qr{border:0;cursor:zoom-in;display:flex;flex-direction:column;align-items:center;min-height:auto}
+.qr .cap{color:#e8335f;font-weight:700;font-size:14px;margin-top:4px}.qr small{color:#4b5270;font-size:12px;font-weight:400}
+.head{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.headtxt{flex:1 1 420px}
+.siteqr{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;color:#1b2a6b;border:0;border-radius:18px;padding:12px 12px 10px;min-height:auto;cursor:zoom-in;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);font-weight:700;font-size:14px;line-height:1.3;text-align:center}
+.siteqr img{display:block;width:128px;height:128px;image-rendering:pixelated}
+.siteqr small{font-weight:400;color:#4b5270;font-size:12px}
+@media(max-width:600px){.head{flex-direction:column;align-items:flex-start}.headtxt{flex:none}.siteqr{flex-direction:row;text-align:left}.siteqr img{width:88px;height:88px}}
+.qrbig{position:fixed;inset:0;z-index:50;background:rgba(10,14,40,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.qrbig[hidden]{display:none}
+.qrbox{background:#fff;color:#12162b;border-radius:28px;padding:clamp(16px,3vw,32px);text-align:center;cursor:default;max-width:96vw}
+.qrbox img{display:block;width:min(62vmin,600px);height:auto;margin:0 auto;image-rendering:pixelated}
+.qrt{font-size:clamp(22px,4vw,40px);font-weight:700;margin:0 0 12px}
+.qru{font-size:clamp(15px,2.2vw,22px);font-weight:700;color:#e8335f;margin:12px 0;word-break:break-all}
+.qrbox button{background:#1b2a6b;color:#fff;border-color:#1b2a6b}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 button{font:inherit;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -99,10 +113,24 @@ footer.band{color:var(--mut);font-size:14px;padding-top:8px}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
+<header class="band"><div class="wrap head">
+<div class="headtxt">
 <h1>수업 전, 기기와 계정 확인하기</h1>
 <p class="lead">수업 날 가지고 올 기기(학교 기기 또는 아이패드·태블릿)의 <b>크롬</b>에서 수업 전에 미리 아래 단계를 따라 해 보고 결과를 제출해 주세요. 로그인이 되고 캔버스가 보이면 4번 구글폼으로 결과를 제출하면 끝! 계정이 없거나 캔버스가 안 보이면 2번 아래의 확인용 계정으로 확인하면 됩니다.</p>
+</div>
+<button type="button" class="siteqr zoomqr" id="qrOpen" data-img="site-qr.png" data-title="QR을 찍고 들어오세요" data-url="doramge1984.github.io/check" aria-label="이 페이지 QR 크게 보기">
+  <img src="site-qr.png" alt="이 페이지로 들어오는 QR 코드" width="128" height="128">
+  <span>QR 찍고 들어오기<br><small>누르면 크게 보여요</small></span>
+</button>
 </div></header>
+<div class="qrbig" id="qrBig" role="dialog" aria-modal="true" aria-label="이 페이지 QR 확대" hidden>
+  <div class="qrbox">
+    <p class="qrt" id="qrT">QR을 찍고 들어오세요</p>
+    <img id="qrI" src="site-qr.png" alt="확대한 QR 코드">
+    <p class="qru" id="qrU">doramge1984.github.io/check</p>
+    <button type="button" id="qrClose">닫기</button>
+  </div>
+</div>
 
 <main class="band"><div class="wrap grid">
 <section aria-label="점검 단계">
@@ -161,7 +189,7 @@ footer.band{color:var(--mut);font-size:14px;padding-top:8px}
     <p>아래 버튼을 누르거나 <b>QR 코드</b>를 찍어서 <b>구글폼</b>으로 확인 결과를 꼭 제출해 주세요! 캔버스가 <b>보였든 안 보였든 모두</b> 제출해야 해요. 반·번호·이름, 사용할 기기, 계정, 캔버스 확인 결과를 적으면 돼요.</p>
     <div class="submitrow">
       <div><a class="go big" href="https://forms.gle/FePK8PRNmDaZMMaF9" target="_blank" rel="noopener">구글폼으로 확인결과 제출하기 클릭</a></div>
-      <figure class="qr"><img src="form-qr.png" alt="구글폼 QR 코드" width="132" height="132"><figcaption>QR로 들어가기</figcaption></figure>
+      <button type="button" class="qr zoomqr" data-img="form-qr.png" data-title="구글폼 QR로 들어가기" data-url="forms.gle/FePK8PRNmDaZMMaF9" aria-label="구글폼 QR 크게 보기"><img src="form-qr.png" alt="구글폼 QR 코드" width="132" height="132"><span class="cap">구글폼 QR로 들어가기</span><small>누르면 크게 보여요</small></button>
     </div>
     <p class="small" style="opacity:.9">링크: https://forms.gle/FePK8PRNmDaZMMaF9</p>
   </div>
@@ -180,6 +208,13 @@ out.addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='복사됨';}catch(_){b.textContent='길게 눌러 복사';}
   setTimeout(()=>{b.textContent='복사'},1600);
 });
+const big=document.getElementById('qrBig'),closeB=document.getElementById('qrClose'),qT=document.getElementById('qrT'),qI=document.getElementById('qrI'),qU=document.getElementById('qrU');
+let lastQR=null;
+const closeQR=()=>{big.hidden=true;if(lastQR)lastQR.focus()};
+document.querySelectorAll('.zoomqr').forEach(b=>b.addEventListener('click',()=>{lastQR=b;qT.textContent=b.dataset.title;qI.src=b.dataset.img;qU.textContent=b.dataset.url;big.hidden=false;closeB.focus()}));
+closeB.addEventListener('click',closeQR);
+big.addEventListener('click',e=>{if(e.target===big)closeQR()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!big.hidden)closeQR()});
 }
 </script>
 </body>
