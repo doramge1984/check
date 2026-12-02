@@ -161,12 +161,14 @@ footer.band{color:var(--mut);font-size:14px;padding-top:8px}
 
   <aside class="acct" id="acct" aria-labelledby="acctTitle">
   <h2 id="acctTitle">계정이 없는 친구는 확인용 계정</h2>
-  <p class="sub">계정이 없거나 캔버스가 안 보이는 친구는 아래 확인용 계정으로 로그인해서 확인해 주세요. <b>수업 당일에는 선생님이 주시는 계정으로 로그인</b>해야 합니다.</p>
-  <div class="out" id="out">
-    <div class="row"><div><div class="k">아이디</div><div class="v">aa150@aaj.kr</div></div><button type="button" class="copy" data-c="aa150@aaj.kr">복사</button></div>
-    <div class="row"><div><div class="k">비밀번호</div><div class="v">aaa123!!</div></div><button type="button" class="copy" data-c="aaa123!!">복사</button></div>
+  <p class="sub">계정이 없거나 캔버스가 안 보이는 친구는 <b>내 반과 번호를 골라</b> 나오는 확인용 계정으로 로그인해서 확인해 주세요. <b>수업 당일에는 선생님이 주시는 계정으로 로그인</b>해야 합니다.</p>
+  <div class="pick">
+    <div><label for="cls">반</label><select id="cls"></select></div>
+    <div><label for="num">번호</label><select id="num"></select></div>
   </div>
+  <div class="out" id="out" aria-live="polite"><p class="empty">반과 번호를 골라 주세요.</p></div>
   <ul class="warn">
+    <li><b>꼭 내 반·번호의 계정</b>으로만 로그인하세요. 여러 명이 한 계정에 동시에 들어오면 오류가 날 수 있어요.</li>
     <li>이미 다른 계정으로 로그인돼 있다면 로그아웃하거나 <b>시크릿 창</b>에서 로그인하세요.</li>
     <li>이 계정은 <b>수업 전 기기·계정 확인용</b>이에요. 개인 정보는 저장하지 마세요.</li>
     <li>강의 당일에는 선생님들이 계정을 나눠 주실 거예요. 지금은 <b>현재 가지고 있는 기기에서 로그인이 되는지</b>만 확인해 주세요.</li>
@@ -203,7 +205,18 @@ footer.band{color:var(--mut);font-size:14px;padding-top:8px}
 
 <script>
 {
-const out=document.getElementById('out');
+const out=document.getElementById('out'),cls=document.getElementById('cls'),num=document.getElementById('num');
+const PW='aaa123!!';
+cls.innerHTML='<option value="">반 선택</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('');
+num.innerHTML='<option value="">번호 선택</option>'+Array.from({length:50},(_,i)=>`<option value="${i+1}">${i+1}번</option>`).join('');
+const render=()=>{
+  const c=+cls.value,n=+num.value;
+  if(!c||!n){out.innerHTML='<p class="empty">반과 번호를 골라 주세요.</p>';return}
+  const id=`aa${c}${String(n).padStart(2,'0')}@aaj.kr`;
+  out.innerHTML=`<div class="row"><div><div class="k">${c}반 ${n}번 아이디</div><div class="v">${id}</div></div><button type="button" class="copy" data-c="${id}">복사</button></div>
+  <div class="row"><div><div class="k">비밀번호</div><div class="v">${PW}</div></div><button type="button" class="copy" data-c="${PW}">복사</button></div>`;
+};
+cls.addEventListener('change',render);num.addEventListener('change',render);
 out.addEventListener('click',async e=>{
   const b=e.target.closest('.copy');if(!b)return;
   try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='복사됨';}catch(_){b.textContent='길게 눌러 복사';}
